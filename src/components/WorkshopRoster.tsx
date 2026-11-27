@@ -1,24 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../services/api';
 import { RosterStudent, WorkshopOverview } from '../types';
 import { RegistrationQRCodeModal } from './RegistrationQRCodeModal';
 import {
   Users,
   Search,
+  Sparkles,
   ExternalLink,
   CheckCircle,
   Clock,
   FileSpreadsheet,
   Printer,
   ShieldCheck,
-  Sparkles,
   AlertCircle,
   QrCode,
-  Maximize2,
-  Copy,
-  Check,
   UserPlus,
 } from 'lucide-react';
 
@@ -39,12 +35,7 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [seeding, setSeeding] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState(false);
-
-  // Second image URL (Student Registration Form URL)
-  const registrationUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/register`
-    : 'http://localhost:3000/register';
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -53,14 +44,17 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [rData, ovData] = await Promise.all([
         api.getStudentRoster(),
         api.getWorkshopOverview(),
       ]);
-      setRoster(rData);
+      setRoster(Array.isArray(rData) ? rData : []);
       setOverview(ovData);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setRoster([]);
+      setLoadError(e?.message || 'Unable to load workshop roster from server.');
     } finally {
       setLoading(false);
     }
@@ -82,17 +76,6 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
     window.print();
   };
 
-  const handleCopyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(registrationUrl);
-      setCopiedUrl(true);
-      setTimeout(() => setCopiedUrl(false), 2000);
-    } catch {
-      setCopiedUrl(true);
-      setTimeout(() => setCopiedUrl(false), 2000);
-    }
-  };
-
   const handleRegisterNavigation = () => {
     if (onGoToRegistration) {
       onGoToRegistration();
@@ -104,12 +87,10 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
   const handleStudentAction = (studentId: string, isCompleted: boolean) => {
     if (onSelectStudentScorecard) {
       onSelectStudentScorecard(studentId);
+    } else if (isCompleted) {
+      navigate(`/scorecard/${studentId}`);
     } else {
-      if (isCompleted) {
-        navigate(`/scorecard/${studentId}`);
-      } else {
-        navigate(`/assessment/${studentId}`);
-      }
+      navigate(`/assessment/${studentId}`);
     }
   };
 
@@ -130,7 +111,7 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
       'Skill Band',
     ];
 
-    const rows = roster.map((s) => {
+    const rows = safeRoster.map((s) => {
       let attendText = 'Pending';
       if (s.status === 'completed') attendText = 'Present (Completed Exam)';
       else if (s.status === 'assessment_started') attendText = 'Present (Writing Exam)';
@@ -165,17 +146,19 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
     document.body.removeChild(link);
   };
 
-  const completedCount = roster.filter((s) => s.status === 'completed').length;
-  const inProgressCount = roster.filter((s) => s.status === 'assessment_started').length;
-  const pendingCount = roster.filter((s) => s.status === 'registered').length;
-  const totalEnrolled = roster.length;
+  const safeRoster = Array.isArray(roster) ? roster : [];
+  const completedCount = safeRoster.filter((s) => s.status === 'completed').length;
+  const inProgressCount = safeRoster.filter((s) => s.status === 'assessment_started').length;
+  const pendingCount = safeRoster.filter((s) => s.status === 'registered').length;
+  const totalEnrolled = safeRoster.length;
 
-  const filtered = roster.filter((s) => {
+  const filtered = safeRoster.filter((s) => {
+    const q = searchTerm.toLowerCase();
     const matchesSearch =
-      s.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.registrationNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.collegeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.mobile.includes(searchTerm);
+      (s.studentName || '').toLowerCase().includes(q) ||
+      (s.registrationNumber || '').toLowerCase().includes(q) ||
+      (s.collegeName || '').toLowerCase().includes(q) ||
+      (s.mobile || '').includes(searchTerm);
     const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -199,12 +182,12 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
               <ShieldCheck className="w-6 h-6 text-orange-400" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] uppercase font-black bg-blue-100 text-blue-900 px-2 py-0.5 rounded">
                   Admin Dashboard
                 </span>
                 <h1 className="text-xl sm:text-2xl font-black text-blue-950">
-                  Student Exam Attendance & Marks Roster
+                  Student Exam Attendance &amp; Marks Roster
                 </h1>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -214,14 +197,13 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 no-print">
-            {/* Show Registration QR Code for Second Image URL */}
             <button
               onClick={() => setShowQRModal(true)}
               className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-xs border border-slate-700"
-              title="Show student registration QR code for mobile phones"
+              title="Show Student Registration QR Code"
             >
               <QrCode className="w-4 h-4 text-orange-400" />
-              <span>Registration QR</span>
+              <span>QR Code</span>
             </button>
 
             <button
@@ -246,7 +228,7 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
               onClick={handleRegisterNavigation}
               className="px-3.5 py-2 bg-blue-900 text-white text-xs font-bold rounded-xl hover:bg-blue-950 transition flex items-center gap-1.5 shadow-xs"
             >
-              <UserPlus className="w-3.5 h-3.5" />
+              <UserPlus className="w-4 h-4 text-orange-400" />
               <span>+ Register Student</span>
             </button>
 
@@ -281,14 +263,14 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
           {/* Attended & Completed */}
           <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5">
             <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 uppercase mb-1">
-              <span>Attended & Scored</span>
+              <span>Attended &amp; Scored</span>
               <CheckCircle className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-2xl font-black text-emerald-700 font-mono">
               {completedCount}
             </div>
             <div className="text-[11px] text-emerald-800 font-medium mt-1">
-              Exam submitted & evaluated
+              Exam submitted &amp; evaluated
             </div>
           </div>
 
@@ -325,7 +307,7 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
         <div className="mt-4 pt-3 border-t border-slate-100">
           <div className="flex justify-between items-center text-xs font-bold mb-1">
             <span className="text-slate-600">
-              Workshop Quota: {totalEnrolled} / 30 Students Enrolled
+              Workshop Quota: {totalEnrolled} / 30 Students Enrolled ({quotaProgress}%)
             </span>
             <span className="text-orange-600 font-mono font-bold">
               Class Average: {overview?.classAveragePercentage || 0}%
@@ -337,64 +319,6 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
               style={{ width: `${quotaProgress}%` }}
             />
           </div>
-        </div>
-      </div>
-
-      {/* STUDENT SELF-REGISTRATION QR STATION (FOR SECOND IMAGE URL) */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-3xl p-5 mb-6 text-white shadow-xl border border-blue-900/60 flex flex-col md:flex-row items-center justify-between gap-5 no-print">
-        <div className="flex items-center gap-4">
-          <div
-            onClick={() => setShowQRModal(true)}
-            className="bg-white p-2.5 rounded-2xl shadow-lg shrink-0 cursor-pointer hover:ring-4 hover:ring-orange-400/40 transition group"
-            title="Click to expand QR Code"
-          >
-            <QRCodeSVG
-              value={registrationUrl}
-              size={96}
-              level="H"
-              marginSize={1}
-              bgColor="#ffffff"
-              fgColor="#0f172a"
-            />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="bg-orange-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider">
-                Student Self-Registration Station
-              </span>
-              <span className="text-orange-300 font-bold text-xs">
-                QR Code for Second Image URL ({totalEnrolled}/30 Registered)
-              </span>
-            </div>
-            <h3 className="text-base sm:text-lg font-black text-white">
-              Scan with Mobile Phone to Open Registration Form
-            </h3>
-            <p className="text-xs text-slate-300 mt-0.5 max-w-xl">
-              Display or project this QR code on the classroom screen. Students scan with their smartphone camera to instantly open and fill the Student Details Form.
-            </p>
-            <div className="text-[11px] font-mono text-orange-300 mt-2 flex items-center gap-2">
-              <span className="bg-black/40 border border-slate-700 px-2 py-0.5 rounded">
-                {registrationUrl}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            onClick={() => setShowQRModal(true)}
-            className="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition transform hover:scale-105"
-          >
-            <Maximize2 className="w-4 h-4" />
-            <span>Projector Mode</span>
-          </button>
-          <button
-            onClick={handleCopyUrl}
-            className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5"
-          >
-            {copiedUrl ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-            <span>{copiedUrl ? 'Copied' : 'Copy URL'}</span>
-          </button>
         </div>
       </div>
 
@@ -418,13 +342,25 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="text-xs border border-slate-300 rounded-xl p-2 bg-white font-bold text-slate-700 w-full sm:w-auto"
           >
-            <option value="all">All Students ({roster.length})</option>
-            <option value="completed">Attended & Completed ({completedCount})</option>
+            <option value="all">All Students ({safeRoster.length})</option>
+            <option value="completed">Attended &amp; Completed ({completedCount})</option>
             <option value="assessment_started">Currently In Exam ({inProgressCount})</option>
             <option value="registered">Registered / Pending ({pendingCount})</option>
           </select>
         </div>
       </div>
+
+      {loadError && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs font-semibold flex items-center justify-between">
+          <span>{loadError}</span>
+          <button
+            onClick={loadData}
+            className="px-3 py-1 bg-red-600 text-white rounded-lg font-bold text-[11px]"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Student Attendance & Marks Table */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
@@ -435,7 +371,7 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
                 <th className="py-3.5 px-4 text-center">Rank</th>
                 <th className="py-3.5 px-4">Reg No</th>
                 <th className="py-3.5 px-4">Student Details</th>
-                <th className="py-3.5 px-4">College & Degree</th>
+                <th className="py-3.5 px-4">College &amp; Degree</th>
                 <th className="py-3.5 px-4 text-center">Attendance Status</th>
                 <th className="py-3.5 px-4 text-center">Marks Score</th>
                 <th className="py-3.5 px-4">Skill Band</th>
@@ -592,4 +528,4 @@ export const WorkshopRoster: React.FC<WorkshopRosterProps> = ({
     </div>
   );
 };
-export default WorkshopRoster;
+

@@ -12,6 +12,8 @@ import { WorkshopRoster } from './components/WorkshopRoster';
 import { RegistrationQRCodeModal } from './components/RegistrationQRCodeModal';
 import { InternshipLandingPage } from './components/InternshipLandingPage';
 import { InternshipAdminPage } from './components/InternshipAdminPage';
+import { AiWorkshopLandingPage } from './components/AiWorkshopLandingPage';
+import { AiWorkshopAdminPage } from './components/AiWorkshopAdminPage';
 import { api } from './services/api';
 import { Student, AssessmentSession } from './types';
 import { MapPin, Sparkles } from 'lucide-react';
@@ -266,6 +268,24 @@ export const App: React.FC = () => {
             }
           />
 
+          {/* AI Tools for Business Workshop (Dec 9, 2026 - ₹777) */}
+          <Route
+            path="/ai-workshop"
+            element={
+              <AiWorkshopLandingPage
+                onGoToAdmin={() => navigate('/ai-workshop-admin')}
+              />
+            }
+          />
+          <Route
+            path="/ai-workshop-admin"
+            element={
+              <AiWorkshopAdminPage
+                onBackToLanding={() => navigate('/ai-workshop')}
+              />
+            }
+          />
+
           {/* Fallback route */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -302,19 +322,28 @@ export const App: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">
-                Workshop Operations
-              </h4>
-              <div className="space-y-2 text-[11px] text-slate-400">
-                <div>
-                  <strong className="text-slate-200">Tech Stack:</strong> React Frontend, Nest.js Backend, MongoDB
-                </div>
-                <div>
-                  <strong className="text-slate-200">Assessment Integrity:</strong> Per-student randomized question distribution & shuffled options
-                </div>
-                <div>
-                  <strong className="text-slate-200">Max Reporting:</strong> Question-wise analytics, accuracy ratings & custom question authoring
-                </div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-white font-bold text-xs uppercase tracking-wider">
+                  Campus Location Map
+                </h4>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=WeGrow+Skill+Campus+Ayyappan+Kovil+Opposite+Police+Station+Road+Sivakasi+626123"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-semibold text-orange-400 hover:text-orange-300 underline"
+                >
+                  Open in Maps
+                </a>
+              </div>
+              <div className="rounded-xl overflow-hidden border border-slate-700 bg-slate-800 h-36">
+                <iframe
+                  title="WeGrow BSchool Location Map"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d503343.6142879208!2d77.57926942008201!3d9.73452352451689!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cfe49f178549%3A0xca869a1e42541fd5!2sWeGrow%20BSchool!5e0!3m2!1sen!2sin!4v1795778496519!5m2!1sen!2sin"
+                  className="w-full h-full border-0"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
               </div>
             </div>
           </div>

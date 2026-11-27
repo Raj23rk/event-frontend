@@ -34,6 +34,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const pathname = location.pathname;
   const isWorkshopLanding = pathname === '/' || pathname === '/register' || pathname === '/registration';
+  const isAiWorkshopLanding = pathname === '/ai-workshop';
+  const isAiWorkshopAdmin = pathname === '/ai-workshop-admin';
   const isInternshipLanding = pathname === '/internship' || pathname === '/internships';
   const isInternshipAdmin = pathname === '/internship-admin' || pathname === '/internships-admin';
   const isWorkshopAdmin = pathname === '/admin' || pathname === '/roster' || pathname === '/attendance';
@@ -100,9 +102,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>WhatsApp</span>
             </a>
 
-            <span className="bg-blue-800 text-blue-200 px-2.5 py-0.5 rounded font-mono text-[11px] font-bold">
-              Quota: {registeredCount}/30
-            </span>
+            {!isAiWorkshopLanding && !isAiWorkshopAdmin && (
+              <span className="bg-blue-800 text-blue-200 px-2.5 py-0.5 rounded font-mono text-[11px] font-bold">
+                Quota: {registeredCount}/30
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -112,9 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between py-2.5 sm:py-3">
           {/* Logo Brand */}
           <Link
-            to="/"
+            to={isAiWorkshopLanding || isAiWorkshopAdmin ? '/ai-workshop' : '/'}
             className="flex items-center gap-3 group text-left cursor-pointer shrink-0"
-            title="WeGrow Skill Campus - Home"
+            title="WeGrow Skill Campus"
           >
             <div className="relative flex items-center">
               <img
@@ -125,16 +129,59 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="border-l border-slate-200 pl-3 hidden xs:block sm:block">
               <div className="text-[12px] font-black tracking-wider uppercase text-blue-950">
-                Skill Campus & B School
+                Skill Campus &amp; B School
               </div>
-              <div className="text-[11px] text-orange-600 font-bold italic tracking-tight">
+              <div className="text-[11px] text-slate-500 font-semibold tracking-tight">
                 Building Skills. Growing Futures.
               </div>
             </div>
           </Link>
 
-          {/* Navigation Mode Switcher: Workshop vs Internship vs Admin */}
-          <nav className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
+          {/* Clean minimal nav on AI Workshop pages; full nav on other pages */}
+          {isAiWorkshopLanding || isAiWorkshopAdmin ? (
+            <nav className="flex items-center gap-2">
+              <Link
+                to="/ai-workshop"
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  isAiWorkshopLanding
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
+                }`}
+              >
+                AI Workshop
+              </Link>
+            </nav>
+          ) : (
+            <nav className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
+            {/* AI Tools for Business Workshop */}
+            <Link
+              to="/ai-workshop"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                isAiWorkshopLanding
+                  ? 'bg-gradient-to-r from-blue-900 to-indigo-900 text-white shadow-md ring-2 ring-orange-400'
+                  : 'bg-blue-50 text-blue-950 border border-blue-200 hover:bg-blue-100'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+              <span>AI Workshop</span>
+              <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-orange-500 text-white">
+                ₹777
+              </span>
+            </Link>
+
+            <Link
+              to="/ai-workshop-admin"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                isAiWorkshopAdmin
+                  ? 'bg-slate-900 text-white shadow-md ring-2 ring-orange-400'
+                  : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
+              }`}
+              title="AI Workshop Admin & Check-in"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
+              <span className="hidden md:inline">AI Admin</span>
+            </Link>
+
             {/* 1. Internship 2026 Button (New High-Value Portal) */}
             <Link
               to="/internship"
@@ -207,6 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
           </nav>
+          )}
         </div>
       </div>
     </header>

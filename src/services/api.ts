@@ -9,6 +9,9 @@ import {
   InternshipStats,
   RazorpayOrderResponse,
   VerifyRazorpayPaymentPayload,
+  AiWorkshopRegistration,
+  AiWorkshopStats,
+  AiWorkshopRazorpayOrder,
 } from '../types';
 
 const rawBase =
@@ -158,7 +161,9 @@ export const api = {
 
   async getStudentRoster(): Promise<RosterStudent[]> {
     const res = await fetch(`${API_BASE}/reports/student-roster`);
-    return res.json();
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
   },
 
   async seedDemo(): Promise<any> {
@@ -248,6 +253,110 @@ export const api = {
 
   async seedInternshipDemo(): Promise<any> {
     const res = await fetch(`${API_BASE}/internships/seed-demo`, { method: 'POST' });
+    return res.json();
+  },
+
+  // AI Tools for Business Workshop (Dec 9, 2026 - ₹777)
+  async registerAiWorkshop(data: {
+    name: string;
+    mobile: string;
+    email?: string;
+    companyName: string;
+    role: string;
+    attendeeCount: number;
+    notes?: string;
+  }): Promise<AiWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/ai-workshop/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Failed to save workshop registration');
+    }
+    return res.json();
+  },
+
+  async createAiWorkshopRazorpayOrder(registrationId: string): Promise<AiWorkshopRazorpayOrder> {
+    const res = await fetch(`${API_BASE}/ai-workshop/create-razorpay-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ registrationId }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Failed to create Razorpay order');
+    }
+    return res.json();
+  },
+
+  async verifyAiWorkshopRazorpayPayment(payload: {
+    registrationId: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }): Promise<AiWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/ai-workshop/verify-razorpay-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Payment verification failed');
+    }
+    return res.json();
+  },
+
+  async confirmAiWorkshopPayment(data: {
+    registrationId: string;
+    paymentMethod: string;
+    transactionId?: string;
+  }): Promise<AiWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/ai-workshop/confirm-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Payment confirmation failed');
+    }
+    return res.json();
+  },
+
+  async getAiWorkshopRegistrations(params?: {
+    search?: string;
+    paymentStatus?: string;
+    checkedIn?: string;
+  }): Promise<AiWorkshopRegistration[]> {
+    const query = new URLSearchParams();
+    if (params?.search) query.append('search', params.search);
+    if (params?.paymentStatus && params.paymentStatus !== 'all') {
+      query.append('paymentStatus', params.paymentStatus);
+    }
+    if (params?.checkedIn && params.checkedIn !== 'all') {
+      query.append('checkedIn', params.checkedIn);
+    }
+    const res = await fetch(`${API_BASE}/ai-workshop/registrations?${query.toString()}`);
+    return res.json();
+  },
+
+  async getAiWorkshopStats(): Promise<AiWorkshopStats> {
+    const res = await fetch(`${API_BASE}/ai-workshop/stats`);
+    return res.json();
+  },
+
+  async toggleAiWorkshopCheckIn(id: string): Promise<AiWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/ai-workshop/check-in/${id}`, { method: 'PATCH' });
+    if (!res.ok) throw new Error('Failed to update check-in status');
+    return res.json();
+  },
+
+  async deleteAiWorkshopRegistration(id: string): Promise<{ deleted: boolean }> {
+    const res = await fetch(`${API_BASE}/ai-workshop/registrations/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Failed to delete registration');
     return res.json();
   },
 };

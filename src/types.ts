@@ -216,3 +216,49 @@ export interface VerifyRazorpayPaymentPayload {
   razorpay_payment_id: string;
   razorpay_signature: string;
 }
+
+export interface AiWorkshopRegistration {
+  _id: string;
+  bookingRef: string;
+  registrationCode?: string; // WG_AI_001, WG_AI_002...
+  name: string;
+  mobile: string;
+  email?: string;
+  companyName: string;
+  role: string;
+  attendeeCount: number;
+  feePerPerson: number;
+  totalAmount: number;
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  paymentMethod?: string;
+  transactionId?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  paidAt?: string;
+  checkedIn: boolean;
+  checkedInAt?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface AiWorkshopStats {
+  totalRegistrations: number;
+  paidCount: number;
+  pendingCount: number;
+  totalAttendeesPaid: number;
+  totalRevenue: number;
+  checkedInCount: number;
+  feePerPerson: number;
+  roleBreakdown: Record<string, number>;
+}
+
+export interface AiWorkshopRazorpayOrder {
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+  registrationId: string;
+  name: string;
+  email: string;
+  mobile: string;
+}
