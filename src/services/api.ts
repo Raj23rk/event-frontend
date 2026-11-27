@@ -15,10 +15,8 @@ import {
 } from '../types';
 
 const rawBase =
-  typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? '/api'
-    : (import.meta.env.VITE_API_BASE_URL || '/api');
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://event-backends-3dg7.onrender.com/api';
 const API_BASE = rawBase.replace(/\/+$/, '');
 
 export const api = {

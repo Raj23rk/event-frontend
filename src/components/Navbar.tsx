@@ -85,12 +85,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Right Section: Phone, Register Now Button & Admin Link (matching PDF) */}
           <div className="flex items-center gap-3 sm:gap-5">
             <a
-              href="tel:9363737332"
+              href="tel:9344337331"
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-slate-800 hover:text-orange-600 transition"
               title="Helpline Call"
             >
               <Phone className="w-4 h-4 text-orange-600 shrink-0" />
-              <span className="font-mono">93637 37332</span>
+              <span className="font-mono">+91 93443 37331</span>
             </a>
 
             <button
@@ -99,15 +99,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Register now
             </button>
-
-            <Link
-              to="/ai-workshop-admin"
-              className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition"
-              title="Admin & Attendee Check-In"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-slate-500" />
-              <span>Admin</span>
-            </Link>
           </div>
         </div>
       </header>
@@ -134,13 +125,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="bg-orange-500/20 text-orange-300 border border-orange-500/40 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5 text-[11px]">
               <Phone className="w-3 h-3 text-orange-400" />
               <span>For Enquiry: </span>
-              <a href="tel:9363737332" className="text-white hover:text-amber-200 font-mono font-black underline">
-                93637 37332
+              <a href="tel:9344337331" className="text-white hover:text-amber-200 font-mono font-black underline">
+                +91 93443 37331
               </a>
             </div>
 
             <a
-              href="https://wa.me/919363737332"
+              href="https://wa.me/919344337331"
               target="_blank"
               rel="noreferrer"
               className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300"

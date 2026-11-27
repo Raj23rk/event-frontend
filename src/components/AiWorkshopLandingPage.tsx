@@ -165,7 +165,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
       const sdkReady = await loadRazorpaySDK();
       if (!sdkReady && typeof (window as any).Razorpay === 'undefined') {
         throw new Error(
-          'Razorpay checkout could not be loaded. Please check your network connection or contact 93637 37332.',
+          'Razorpay checkout could not be loaded. Please check your network connection or contact +91 93443 37331.',
         );
       }
 
@@ -208,7 +208,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
               document.getElementById('ai-success-section')?.scrollIntoView({ behavior: 'smooth' });
             }, 120);
           } catch (verifyErr: any) {
-            setError(verifyErr.message || 'Payment verification failed. Contact 93637 37332.');
+            setError(verifyErr.message || 'Payment verification failed. Contact +91 93443 37331.');
           } finally {
             setProcessingPayment(false);
           }
@@ -654,7 +654,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                   <div className="text-[11px] text-slate-600 space-y-0.5">
                     <div>Date: <strong>9 December 2026 (4:00 PM – 7:00 PM)</strong></div>
                     <div>Venue: <strong>WeGrow B School, Sivakasi (Opp. Ayyappan Kovil)</strong></div>
-                    <div>Helpline: <strong>93637 37332</strong></div>
+                    <div>Helpline: <strong>+91 93443 37331</strong></div>
                   </div>
                 </div>
 
@@ -804,12 +804,8 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
               <div className="space-y-1.5">
                 <div>
                   Call:{' '}
-                  <a href="tel:9363737332" className="text-white font-bold hover:underline font-mono">
-                    93637 37332
-                  </a>{' '}
-                  /{' '}
                   <a href="tel:9344337331" className="text-white font-bold hover:underline font-mono">
-                    9344337331
+                    +91 93443 37331
                   </a>
                 </div>
                 <div>
