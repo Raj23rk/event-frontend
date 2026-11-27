@@ -24,6 +24,8 @@ import {
   AlertCircle,
   Mail,
   ShieldCheck,
+  Plus,
+  Minus,
 } from 'lucide-react';
 
 interface AiWorkshopLandingPageProps {
@@ -45,10 +47,32 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
   });
 
   const [activeReg, setActiveReg] = useState<AiWorkshopRegistration | null>(null);
+  const [attendeeCountInput, setAttendeeCountInput] = useState<string>('1');
   const [loading, setLoading] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleAttendeeChange = (valStr: string) => {
+    setAttendeeCountInput(valStr);
+    const clean = valStr.replace(/\D/g, '');
+    if (clean !== '') {
+      const num = Math.min(50, Math.max(1, parseInt(clean, 10)));
+      setFormData((prev) => ({ ...prev, attendeeCount: num }));
+    }
+  };
+
+  const handleAttendeeBlur = () => {
+    const num = Math.min(50, Math.max(1, parseInt(attendeeCountInput || '1', 10)));
+    setAttendeeCountInput(String(num));
+    setFormData((prev) => ({ ...prev, attendeeCount: num }));
+  };
+
+  const handleAttendeePreset = (num: number) => {
+    const valid = Math.min(50, Math.max(1, num));
+    setFormData((prev) => ({ ...prev, attendeeCount: valid }));
+    setAttendeeCountInput(String(valid));
+  };
 
   // Live countdown timer to December 9, 2026, 4:00 PM IST (matching PDF format)
   const [timeLeft, setTimeLeft] = useState({
@@ -165,7 +189,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
       const sdkReady = await loadRazorpaySDK();
       if (!sdkReady && typeof (window as any).Razorpay === 'undefined') {
         throw new Error(
-          'Razorpay checkout could not be loaded. Please check your network connection or contact +91 93443 37331.',
+          'Razorpay checkout could not be loaded. Please check your network connection or contact +919344337331.',
         );
       }
 
@@ -208,7 +232,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
               document.getElementById('ai-success-section')?.scrollIntoView({ behavior: 'smooth' });
             }, 120);
           } catch (verifyErr: any) {
-            setError(verifyErr.message || 'Payment verification failed. Contact +91 93443 37331.');
+            setError(verifyErr.message || 'Payment verification failed. Contact +919344337331.');
           } finally {
             setProcessingPayment(false);
           }
@@ -424,7 +448,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                         placeholder="Your full name"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
                       />
                     </div>
                   </div>
@@ -442,7 +466,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                         placeholder="+91 98765 43210"
                         value={formData.mobile}
                         onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
                       />
                     </div>
                   </div>
@@ -460,34 +484,84 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                         placeholder="Your company or business name"
                         value={formData.companyName}
                         onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
                       />
                     </div>
                   </div>
 
-                  {/* Number of Attendees * (Changed label from NUMBER OF COUNT (SEATS) as instructed) */}
+                  {/* Number of Attendees * (Normal count format with tactile stepper, quick select pills & clean input) */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                      Number of Attendees <span className="text-red-600">*</span>
-                    </label>
-                    <div className="relative">
-                      <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        type="number"
-                        min={1}
-                        max={50}
-                        required
-                        value={formData.attendeeCount}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            attendeeCount: Math.max(1, parseInt(e.target.value || '1', 10)),
-                          })
-                        }
-                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-xs font-bold font-mono bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
-                      />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-bold text-slate-700 uppercase">
+                        Number of Attendees <span className="text-red-600">*</span>
+                      </label>
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        ₹{FEE_PER_PERSON} / person
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 font-medium mt-1 block">
+
+                    {/* Stepper with Minus & Plus buttons & center input */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleAttendeePreset(formData.attendeeCount - 1)}
+                        disabled={formData.attendeeCount <= 1}
+                        className="w-12 h-12 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 font-black text-xl flex items-center justify-center transition disabled:opacity-30 disabled:cursor-not-allowed shadow-xs cursor-pointer shrink-0"
+                        title="Decrease count"
+                        aria-label="Decrease attendees"
+                      >
+                        <Minus className="w-5 h-5 text-slate-700" />
+                      </button>
+
+                      <div className="relative flex-1">
+                        <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          required
+                          value={attendeeCountInput}
+                          onChange={(e) => handleAttendeeChange(e.target.value)}
+                          onBlur={handleAttendeeBlur}
+                          className="w-full text-center pl-10 pr-16 py-3 border border-slate-300 rounded-xl text-base sm:text-base font-black font-mono bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
+                        />
+                        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 pointer-events-none">
+                          Seat{formData.attendeeCount > 1 ? 's' : ''}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAttendeePreset(formData.attendeeCount + 1)}
+                        disabled={formData.attendeeCount >= 50}
+                        className="w-12 h-12 rounded-xl border border-[#5E1724] bg-[#5E1724] hover:bg-[#4A111B] active:bg-[#3D0E16] text-white font-black text-xl flex items-center justify-center transition disabled:opacity-40 shadow-xs cursor-pointer shrink-0"
+                        title="Increase count"
+                        aria-label="Increase attendees"
+                      >
+                        <Plus className="w-5 h-5 text-white" />
+                      </button>
+                    </div>
+
+                    {/* Quick Selection Pills (Normal 1, 2, 3, 5, 10 count format) */}
+                    <div className="flex items-center gap-1.5 flex-wrap pt-2">
+                      <span className="text-[11px] font-semibold text-slate-500 mr-1">Quick Select:</span>
+                      {[1, 2, 3, 4, 5, 10].map((num) => (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={() => handleAttendeePreset(num)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border ${
+                            formData.attendeeCount === num
+                              ? 'bg-[#5E1724] text-white border-[#5E1724] shadow-xs'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                          }`}
+                        >
+                          {num} {num === 1 ? 'Seat' : 'Seats'}
+                        </button>
+                      ))}
+                    </div>
+
+                    <span className="text-[11px] text-slate-500 font-medium mt-1.5 block">
                       Seats reserved for this registration
                     </span>
                   </div>
@@ -504,7 +578,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                         placeholder="you@company.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-3 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold bg-[#FBF8F4]/60 focus:bg-white focus:ring-2 focus:ring-[#5E1724] outline-none transition"
                       />
                     </div>
                   </div>
@@ -654,7 +728,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                   <div className="text-[11px] text-slate-600 space-y-0.5">
                     <div>Date: <strong>9 December 2026 (4:00 PM – 7:00 PM)</strong></div>
                     <div>Venue: <strong>WeGrow B School, Sivakasi (Opp. Ayyappan Kovil)</strong></div>
-                    <div>Helpline: <strong>+91 93443 37331</strong></div>
+                    <div>Helpline: <strong>+919344337331</strong></div>
                   </div>
                 </div>
 
@@ -672,6 +746,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                     onClick={() => {
                       setStep('form');
                       setActiveReg(null);
+                      setAttendeeCountInput('1');
                       setFormData({
                         name: '',
                         mobile: '',
@@ -805,7 +880,7 @@ export const AiWorkshopLandingPage: React.FC<AiWorkshopLandingPageProps> = () =>
                 <div>
                   Call:{' '}
                   <a href="tel:9344337331" className="text-white font-bold hover:underline font-mono">
-                    +91 93443 37331
+                    +919344337331
                   </a>
                 </div>
                 <div>

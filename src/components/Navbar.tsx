@@ -90,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Helpline Call"
             >
               <Phone className="w-4 h-4 text-orange-600 shrink-0" />
-              <span className="font-mono">+91 93443 37331</span>
+              <span className="font-mono">+919344337331</span>
             </a>
 
             <button
@@ -126,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Phone className="w-3 h-3 text-orange-400" />
               <span>For Enquiry: </span>
               <a href="tel:9344337331" className="text-white hover:text-amber-200 font-mono font-black underline">
-                +91 93443 37331
+                +919344337331
               </a>
             </div>
 
