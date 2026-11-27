@@ -18,8 +18,8 @@ import { api } from './services/api';
 import { Student, AssessmentSession } from './types';
 import { MapPin, Sparkles } from 'lucide-react';
 
-// Home / Registration Page (Second Image View)
-const HomePage: React.FC<{
+// Legacy Oct 31 Workshop Home Page
+const Oct31HomePage: React.FC<{
   registeredCount: number;
   onRegistered: (student: Student) => void;
   onOpenQR: () => void;
@@ -40,13 +40,12 @@ const HomePage: React.FC<{
     else if (tab === 'scorecard') navigate('/scorecard');
     else if (tab === 'question-wise') navigate('/question-wise');
     else if (tab === 'question-bank') navigate('/question-bank');
-    else if (tab === 'roster') navigate('/admin');
-    else navigate('/');
+    else if (tab === 'roster') navigate('/oct31-admin');
+    else navigate('/oct31-workshop');
   };
 
   return (
     <div className="space-y-4">
-      {/* 1. FIRST: Explain WeGrow & Workshop Background */}
       <WeGrowIntroHero
         onScrollToForm={handleScrollToForm}
         onSelectOption={handleSelectOption}
@@ -54,13 +53,11 @@ const HomePage: React.FC<{
         onOpenQR={onOpenQR}
       />
 
-      {/* 2. THEN: Student Details Registration Form */}
       <RegistrationForm
         onRegistered={onRegistered}
         onGoToAssessment={handleGoToAssessment}
       />
 
-      {/* 3. NEXT: Available Workshop Portals & Options */}
       <WorkshopNextOptions
         onSelectOption={handleSelectOption}
         onScrollToForm={handleScrollToForm}
@@ -85,7 +82,7 @@ export const App: React.FC = () => {
     try {
       const summary = await api.getWorkshopOverview();
       setRegisteredCount(summary.totalRegistered || 0);
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
@@ -101,6 +98,12 @@ export const App: React.FC = () => {
     navigate(`/scorecard/${session.studentId}`);
   };
 
+  const isOct31Route =
+    location.pathname.startsWith('/oct31') ||
+    location.pathname.startsWith('/assessment') ||
+    location.pathname.startsWith('/scorecard') ||
+    location.pathname.startsWith('/question-');
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
       {/* Navbar with brand assets & route detection */}
@@ -109,126 +112,69 @@ export const App: React.FC = () => {
         onOpenQR={() => setShowQRModal(true)}
       />
 
-      {/* Global QR Code Modal for Second Image URL */}
+      {/* Global QR Code Modal */}
       <RegistrationQRCodeModal
         isOpen={showQRModal}
         onClose={() => setShowQRModal(false)}
         registeredCount={registeredCount}
       />
 
-      {/* Main Content Area with Separate Routing */}
-      <main className="flex-1 pb-16">
+      {/* Main Content Area */}
+      <main className="flex-1">
         <Routes>
-          {/* Main Landing & Student Registration Routes (Second Image URL) */}
+          {/* 1. PRIMARY AI TOOLS FOR BUSINESS WORKSHOP (OPENS DIRECTLY AT ROOT) */}
           <Route
             path="/"
             element={
-              <HomePage
-                registeredCount={registeredCount}
-                onRegistered={handleStudentRegistered}
-                onOpenQR={() => setShowQRModal(true)}
+              <AiWorkshopLandingPage
+                onGoToAdmin={() => navigate('/ai-workshop-admin')}
+              />
+            }
+          />
+          <Route
+            path="/ai-workshop"
+            element={
+              <AiWorkshopLandingPage
+                onGoToAdmin={() => navigate('/ai-workshop-admin')}
               />
             }
           />
           <Route
             path="/register"
             element={
-              <HomePage
-                registeredCount={registeredCount}
-                onRegistered={handleStudentRegistered}
-                onOpenQR={() => setShowQRModal(true)}
+              <AiWorkshopLandingPage
+                onGoToAdmin={() => navigate('/ai-workshop-admin')}
               />
             }
           />
           <Route
             path="/registration"
             element={
-              <HomePage
-                registeredCount={registeredCount}
-                onRegistered={handleStudentRegistered}
-                onOpenQR={() => setShowQRModal(true)}
+              <AiWorkshopLandingPage
+                onGoToAdmin={() => navigate('/ai-workshop-admin')}
               />
             }
           />
 
-          {/* Admin Attendance & Roster Routes (First Image URL) */}
+          {/* 2. AI WORKSHOP ADMIN & CHECK-IN */}
+          <Route
+            path="/ai-workshop-admin"
+            element={
+              <AiWorkshopAdminPage
+                onBackToLanding={() => navigate('/')}
+              />
+            }
+          />
           <Route
             path="/admin"
             element={
-              <WorkshopRoster
-                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
-                onGoToRegistration={() => navigate('/#registration-form')}
-              />
-            }
-          />
-          <Route
-            path="/roster"
-            element={
-              <WorkshopRoster
-                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
-                onGoToRegistration={() => navigate('/#registration-form')}
-              />
-            }
-          />
-          <Route
-            path="/attendance"
-            element={
-              <WorkshopRoster
-                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
-                onGoToRegistration={() => navigate('/#registration-form')}
+              <AiWorkshopAdminPage
+                onBackToLanding={() => navigate('/')}
               />
             }
           />
 
-          {/* Skill Assessment Portal Routes */}
-          <Route
-            path="/assessment"
-            element={
-              <AssessmentPortal
-                initialStudentId={activeStudentId}
-                onAssessmentCompleted={handleAssessmentCompleted}
-                onGoToRegistration={() => navigate('/')}
-              />
-            }
-          />
-          <Route
-            path="/assessment/:studentId"
-            element={
-              <AssessmentPortal
-                onAssessmentCompleted={handleAssessmentCompleted}
-                onGoToRegistration={() => navigate('/')}
-              />
-            }
-          />
-
-          {/* Student Scorecard & Certificate Routes */}
-          <Route
-            path="/scorecard"
-            element={
-              <StudentScorecard
-                initialSession={activeSession}
-                onRetakeOrNew={() => navigate('/')}
-              />
-            }
-          />
-          <Route
-            path="/scorecard/:studentId"
-            element={
-              <StudentScorecard
-                onRetakeOrNew={() => navigate('/')}
-              />
-            }
-          />
-
-          {/* Question-Wise Analytics Route */}
-          <Route path="/question-wise" element={<QuestionWiseReport />} />
-          <Route path="/admin/question-wise" element={<QuestionWiseReport />} />
-
-          {/* Question Bank Manager Route */}
-          <Route path="/question-bank" element={<QuestionBankManager />} />
-          <Route path="/admin/question-bank" element={<QuestionBankManager />} />
-
-          {/* Internship Student Landing Page (with Form, Payment Gateway, Receipt) */}
+          {/* 3. INTERNSHIP ROUTES */}
           <Route
             path="/internship"
             element={
@@ -247,8 +193,6 @@ export const App: React.FC = () => {
               />
             }
           />
-
-          {/* Internship Admin Page (Bookings, Pre-booking revenue, Resend receipts) */}
           <Route
             path="/internship-admin"
             element={
@@ -258,103 +202,162 @@ export const App: React.FC = () => {
               />
             }
           />
+
+          {/* 4. LEGACY OCT 31 WORKSHOP ROUTES (ACCESSIBLE VIA /oct31-workshop) */}
           <Route
-            path="/internships-admin"
+            path="/oct31-workshop"
             element={
-              <InternshipAdminPage
-                onBackToLanding={() => navigate('/internship')}
-                onGoToWorkshop={() => navigate('/')}
+              <Oct31HomePage
+                registeredCount={registeredCount}
+                onRegistered={handleStudentRegistered}
+                onOpenQR={() => setShowQRModal(true)}
+              />
+            }
+          />
+          <Route
+            path="/oct31"
+            element={
+              <Oct31HomePage
+                registeredCount={registeredCount}
+                onRegistered={handleStudentRegistered}
+                onOpenQR={() => setShowQRModal(true)}
+              />
+            }
+          />
+          <Route
+            path="/oct31-admin"
+            element={
+              <WorkshopRoster
+                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
+                onGoToRegistration={() => navigate('/oct31-workshop#registration-form')}
+              />
+            }
+          />
+          <Route
+            path="/roster"
+            element={
+              <WorkshopRoster
+                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
+                onGoToRegistration={() => navigate('/oct31-workshop#registration-form')}
+              />
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <WorkshopRoster
+                onSelectStudentScorecard={(studentId) => navigate(`/scorecard/${studentId}`)}
+                onGoToRegistration={() => navigate('/oct31-workshop#registration-form')}
               />
             }
           />
 
-          {/* AI Tools for Business Workshop (Dec 9, 2026 - ₹777) */}
+          {/* Skill Assessment Portal Routes */}
           <Route
-            path="/ai-workshop"
+            path="/assessment"
             element={
-              <AiWorkshopLandingPage
-                onGoToAdmin={() => navigate('/ai-workshop-admin')}
+              <AssessmentPortal
+                initialStudentId={activeStudentId}
+                onAssessmentCompleted={handleAssessmentCompleted}
+                onGoToRegistration={() => navigate('/oct31-workshop')}
               />
             }
           />
           <Route
-            path="/ai-workshop-admin"
+            path="/assessment/:studentId"
             element={
-              <AiWorkshopAdminPage
-                onBackToLanding={() => navigate('/ai-workshop')}
+              <AssessmentPortal
+                onAssessmentCompleted={handleAssessmentCompleted}
+                onGoToRegistration={() => navigate('/oct31-workshop')}
               />
             }
           />
+
+          {/* Student Scorecard & Certificate Routes */}
+          <Route
+            path="/scorecard"
+            element={
+              <StudentScorecard
+                initialSession={activeSession}
+                onRetakeOrNew={() => navigate('/oct31-workshop')}
+              />
+            }
+          />
+          <Route
+            path="/scorecard/:studentId"
+            element={
+              <StudentScorecard
+                onRetakeOrNew={() => navigate('/oct31-workshop')}
+              />
+            }
+          />
+
+          {/* Analytics & Question Bank */}
+          <Route path="/question-wise" element={<QuestionWiseReport />} />
+          <Route path="/question-bank" element={<QuestionBankManager />} />
 
           {/* Fallback route */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-slate-900 text-slate-300 py-10 border-t border-slate-800 no-print text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <img src="/wegrow-logo.png" alt="WeGrow Logo" className="h-10 object-contain bg-white p-1 rounded" />
-                <span className="font-extrabold text-white text-base">WeGrow Skill Campus</span>
+      {/* Legacy Footer only rendered for Oct 31 workshop subroutes */}
+      {isOct31Route && (
+        <footer className="bg-slate-900 text-slate-300 py-10 border-t border-slate-800 no-print text-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <img src="/wegrow-logo.png" alt="WeGrow Logo" className="h-10 object-contain bg-white p-1 rounded" />
+                  <span className="font-extrabold text-white text-base">WeGrow Skill Campus</span>
+                </div>
+                <p className="text-slate-400 leading-relaxed text-[11px]">
+                  Building Skills. Growing Futures. Empowering college passouts with practical industry engineering, web technologies, and personalized placement roadmaps.
+                </p>
               </div>
-              <p className="text-slate-400 leading-relaxed text-[11px]">
-                Building Skills. Growing Futures. Empowering college passouts with practical industry engineering, web technologies, and personalized placement roadmaps.
-              </p>
-            </div>
 
-            <div>
-              <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">
-                Event Details • 31 October 2026
-              </h4>
-              <ul className="space-y-2 text-slate-400 text-[11px]">
-                <li className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
-                  <span>193/1A, Ground Floor, Ayyappan Kovil Opp, Police Station Road, Sivakasi - 626 123</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-                  <span>Career Guidance & HTML/CSS Skill Evaluation Workshop</span>
-                </li>
-              </ul>
-            </div>
+              <div>
+                <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">
+                  Event Details • 31 October 2026
+                </h4>
+                <ul className="space-y-2 text-slate-400 text-[11px]">
+                  <li className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
+                    <span>193/1A, Ground Floor, Ayyappan Kovil Opp, Police Station Road, Sivakasi - 626 123</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Sparkles className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span>Career Guidance &amp; HTML/CSS Skill Evaluation Workshop</span>
+                  </li>
+                </ul>
+              </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="text-white font-bold text-xs uppercase tracking-wider">
+              <div>
+                <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">
                   Campus Location Map
                 </h4>
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=WeGrow+Skill+Campus+Ayyappan+Kovil+Opposite+Police+Station+Road+Sivakasi+626123"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[11px] font-semibold text-orange-400 hover:text-orange-300 underline"
-                >
-                  Open in Maps
-                </a>
-              </div>
-              <div className="rounded-xl overflow-hidden border border-slate-700 bg-slate-800 h-36">
-                <iframe
-                  title="WeGrow BSchool Location Map"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d503343.6142879208!2d77.57926942008201!3d9.73452352451689!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cfe49f178549%3A0xca869a1e42541fd5!2sWeGrow%20BSchool!5e0!3m2!1sen!2sin!4v1795778496519!5m2!1sen!2sin"
-                  className="w-full h-full border-0"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
+                <div className="rounded-xl overflow-hidden border border-slate-700 bg-slate-800 h-36">
+                  <iframe
+                    title="WeGrow BSchool Location Map"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d503343.6142879208!2d77.57926942008201!3d9.73452352451689!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cfe49f178549%3A0xca869a1e42541fd5!2sWeGrow%20BSchool!5e0!3m2!1sen!2sin!4v1795778496519!5m2!1sen!2sin"
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-[11px] gap-2">
-            <span>© 2026 WeGrow Skill Campus & B School, Sivakasi. All rights reserved.</span>
-            <span className="text-orange-400 font-semibold">Career Guidance Workshop • Oct 31, 2026</span>
+            <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-[11px] gap-2">
+              <span>© 2026 WeGrow Skill Campus &amp; B School, Sivakasi. All rights reserved.</span>
+              <span className="text-orange-400 font-semibold">Career Guidance Workshop</span>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 };
+
 export default App;
