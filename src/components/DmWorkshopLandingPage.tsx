@@ -11,6 +11,8 @@ import {
   TrendingUp,
   Share2,
   Target,
+  Calendar,
+  Clock,
   MapPin,
   Phone,
   CheckCircle2,
@@ -140,6 +142,14 @@ export const DmWorkshopLandingPage: React.FC<DmWorkshopLandingPageProps> = () =>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-semibold text-slate-800 pt-1">
               <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-red-600" />
+                19 Dec 2026 (Saturday)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-red-600" />
+                3:00 PM – 5:00 PM
+              </span>
+              <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-red-600" />
                 WeGrow Skill Campus, Ayyappan Kovil Opposite, Sivakasi – 626123
               </span>
@@ -215,7 +225,7 @@ export const DmWorkshopLandingPage: React.FC<DmWorkshopLandingPageProps> = () =>
           <div className="bg-blue-950 text-white p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest bg-red-600 text-white px-2.5 py-0.5 rounded-full inline-block mb-1">
-                {registered ? 'Seat Confirmed' : 'Free Workshop Registration'}
+                {registered ? 'Seat Confirmed' : '19 Dec 2026 • 3:00 PM – 5:00 PM'}
               </span>
               <h2 className="text-xl font-black">Digital Marketing Workshop</h2>
             </div>
@@ -428,7 +438,7 @@ export const DmWorkshopLandingPage: React.FC<DmWorkshopLandingPageProps> = () =>
                         Digital Marketing Workshop (FREE)
                       </h4>
                       <p className="text-[11px] text-slate-500">
-                        WeGrow Skill Campus, Ayyappan Kovil Opp, Sivakasi – 626123
+                        19 Dec 2026 • 3:00 PM – 5:00 PM • WeGrow Skill Campus, Ayyappan Kovil Opp, Sivakasi – 626123
                       </p>
                     </div>
                   </div>
