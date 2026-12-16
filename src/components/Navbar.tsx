@@ -31,6 +31,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     pathname === '/register' ||
     pathname === '/registration';
   const isAiWorkshopAdmin = pathname === '/ai-workshop-admin';
+  const isDmWorkshopLanding = pathname === '/dm-workshop';
+  const isDmWorkshopAdmin = pathname === '/dm-workshop-admin';
+  const isPaytechWorkshopLanding = pathname === '/paytech-workshop';
+  const isPaytechWorkshopAdmin = pathname === '/paytech-workshop-admin';
   const isInternshipLanding = pathname === '/internship' || pathname === '/internships';
   const isInternshipAdmin = pathname === '/internship-admin' || pathname === '/internships-admin';
   const isOct31Workshop =
@@ -167,49 +171,73 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <nav className="flex items-center gap-2">
-            <Link
-              to="/"
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                isAiWorkshopLanding
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              AI Workshop
-            </Link>
+          {/* Navigation Links (hidden on public workshop landing pages) */}
+          {!isDmWorkshopLanding && !isPaytechWorkshopLanding && (
+            <nav className="flex items-center gap-2">
+              {!isDmWorkshopAdmin && !isPaytechWorkshopAdmin && (
+                <>
+                  <Link
+                    to="/"
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                      isAiWorkshopLanding
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
+                    }`}
+                  >
+                    AI Workshop
+                  </Link>
 
-            <Link
-              to="/ai-workshop-admin"
-              className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                isAiWorkshopAdmin
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
-              <span>AI Admin</span>
-            </Link>
+                  <Link
+                    to="/ai-workshop-admin"
+                    className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                      isAiWorkshopAdmin
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
+                    }`}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
+                    <span>AI Admin</span>
+                  </Link>
+                </>
+              )}
 
-            {isInternshipLanding || isInternshipAdmin ? (
-              <Link
-                to="/internship"
-                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
-              >
-                Internship
-              </Link>
-            ) : null}
+              {isInternshipLanding || isInternshipAdmin ? (
+                <Link
+                  to="/internship"
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
+                >
+                  Internship
+                </Link>
+              ) : null}
 
-            {isOct31Workshop ? (
-              <Link
-                to="/oct31-workshop"
-                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
-              >
-                Oct 31 Workshop
-              </Link>
-            ) : null}
-          </nav>
+              {isOct31Workshop ? (
+                <Link
+                  to="/oct31-workshop"
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
+                >
+                  Oct 31 Workshop
+                </Link>
+              ) : null}
+
+              {isDmWorkshopAdmin ? (
+                <Link
+                  to="/dm-workshop"
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
+                >
+                  Digital Marketing
+                </Link>
+              ) : null}
+
+              {isPaytechWorkshopAdmin ? (
+                <Link
+                  to="/paytech-workshop"
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-200"
+                >
+                  PayTech Builder
+                </Link>
+              ) : null}
+            </nav>
+          )}
         </div>
       </div>
     </header>

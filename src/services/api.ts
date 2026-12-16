@@ -12,6 +12,10 @@ import {
   AiWorkshopRegistration,
   AiWorkshopStats,
   AiWorkshopRazorpayOrder,
+  DmWorkshopRegistration,
+  DmWorkshopStats,
+  PaytechWorkshopRegistration,
+  PaytechWorkshopStats,
 } from '../types';
 
 const rawBase =
@@ -354,6 +358,120 @@ export const api = {
 
   async deleteAiWorkshopRegistration(id: string): Promise<{ deleted: boolean }> {
     const res = await fetch(`${API_BASE}/ai-workshop/registrations/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Failed to delete registration');
+    return res.json();
+  },
+
+  // Digital Marketing Workshop (FREE)
+  async registerDmWorkshop(data: {
+    name: string;
+    mobile: string;
+    whatsapp?: string;
+    email?: string;
+    collegeOrCompany: string;
+    city?: string;
+    interestedTopic?: string;
+    notes?: string;
+  }): Promise<DmWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/dm-workshop/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Failed to register for Digital Marketing Workshop');
+    }
+    return res.json();
+  },
+
+  async getDmWorkshopRegistrations(params?: {
+    search?: string;
+    checkedIn?: string;
+    interestedTopic?: string;
+  }): Promise<DmWorkshopRegistration[]> {
+    const query = new URLSearchParams();
+    if (params?.search) query.append('search', params.search);
+    if (params?.checkedIn && params.checkedIn !== 'all') {
+      query.append('checkedIn', params.checkedIn);
+    }
+    if (params?.interestedTopic && params.interestedTopic !== 'all') {
+      query.append('interestedTopic', params.interestedTopic);
+    }
+    const res = await fetch(`${API_BASE}/dm-workshop/registrations?${query.toString()}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  },
+
+  async getDmWorkshopStats(): Promise<DmWorkshopStats> {
+    const res = await fetch(`${API_BASE}/dm-workshop/stats`);
+    return res.json();
+  },
+
+  async toggleDmWorkshopCheckIn(id: string): Promise<DmWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/dm-workshop/check-in/${id}`, { method: 'PATCH' });
+    if (!res.ok) throw new Error('Failed to update check-in status');
+    return res.json();
+  },
+
+  async deleteDmWorkshopRegistration(id: string): Promise<{ deleted: boolean }> {
+    const res = await fetch(`${API_BASE}/dm-workshop/registrations/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Failed to delete registration');
+    return res.json();
+  },
+
+  // PayTech Builder Workshop (FREE - 19 Dec)
+  async registerPaytechWorkshop(data: {
+    name: string;
+    mobile: string;
+    whatsapp?: string;
+    email?: string;
+    collegeOrCompany: string;
+    city?: string;
+    skillLevel?: string;
+    notes?: string;
+  }): Promise<PaytechWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/paytech-workshop/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Failed to register for PayTech Builder Workshop');
+    }
+    return res.json();
+  },
+
+  async getPaytechWorkshopRegistrations(params?: {
+    search?: string;
+    checkedIn?: string;
+  }): Promise<PaytechWorkshopRegistration[]> {
+    const query = new URLSearchParams();
+    if (params?.search) query.append('search', params.search);
+    if (params?.checkedIn && params.checkedIn !== 'all') {
+      query.append('checkedIn', params.checkedIn);
+    }
+    const res = await fetch(`${API_BASE}/paytech-workshop/registrations?${query.toString()}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  },
+
+  async getPaytechWorkshopStats(): Promise<PaytechWorkshopStats> {
+    const res = await fetch(`${API_BASE}/paytech-workshop/stats`);
+    return res.json();
+  },
+
+  async togglePaytechWorkshopCheckIn(id: string): Promise<PaytechWorkshopRegistration> {
+    const res = await fetch(`${API_BASE}/paytech-workshop/check-in/${id}`, { method: 'PATCH' });
+    if (!res.ok) throw new Error('Failed to update check-in status');
+    return res.json();
+  },
+
+  async deletePaytechWorkshopRegistration(id: string): Promise<{ deleted: boolean }> {
+    const res = await fetch(`${API_BASE}/paytech-workshop/registrations/${id}`, { method: 'DELETE' });
     if (!res.ok) throw new Error('Failed to delete registration');
     return res.json();
   },

@@ -262,3 +262,49 @@ export interface AiWorkshopRazorpayOrder {
   email: string;
   mobile: string;
 }
+
+export interface DmWorkshopRegistration {
+  _id: string;
+  registrationCode: string; // WG_DM_001
+  name: string;
+  mobile: string;
+  whatsapp?: string;
+  email?: string;
+  collegeOrCompany: string;
+  city?: string;
+  interestedTopic?: string;
+  checkedIn: boolean;
+  checkedInAt?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface DmWorkshopStats {
+  totalRegistrations: number;
+  checkedInCount: number;
+  pendingCheckInCount: number;
+  topicBreakdown: Record<string, number>;
+}
+
+export interface PaytechWorkshopRegistration {
+  _id: string;
+  registrationCode: string; // WG_PT_001
+  name: string;
+  mobile: string;
+  whatsapp?: string;
+  email?: string;
+  collegeOrCompany: string;
+  city?: string;
+  skillLevel?: string;
+  checkedIn: boolean;
+  checkedInAt?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface PaytechWorkshopStats {
+  totalRegistrations: number;
+  checkedInCount: number;
+  pendingCheckInCount: number;
+  levelBreakdown: Record<string, number>;
+}

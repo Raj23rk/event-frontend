@@ -14,6 +14,10 @@ import { InternshipLandingPage } from './components/InternshipLandingPage';
 import { InternshipAdminPage } from './components/InternshipAdminPage';
 import { AiWorkshopLandingPage } from './components/AiWorkshopLandingPage';
 import { AiWorkshopAdminPage } from './components/AiWorkshopAdminPage';
+import { DmWorkshopLandingPage } from './components/DmWorkshopLandingPage';
+import { DmWorkshopAdminPage } from './components/DmWorkshopAdminPage';
+import { PaytechWorkshopLandingPage } from './components/PaytechWorkshopLandingPage';
+import { PaytechWorkshopAdminPage } from './components/PaytechWorkshopAdminPage';
 import { api } from './services/api';
 import { Student, AssessmentSession } from './types';
 import { MapPin, Sparkles } from 'lucide-react';
@@ -170,6 +174,42 @@ export const App: React.FC = () => {
             element={
               <AiWorkshopAdminPage
                 onBackToLanding={() => navigate('/')}
+              />
+            }
+          />
+
+          {/* 2b. DIGITAL MARKETING WORKSHOP (FREE) */}
+          <Route
+            path="/dm-workshop"
+            element={
+              <DmWorkshopLandingPage
+                onGoToAdmin={() => navigate('/dm-workshop-admin')}
+              />
+            }
+          />
+          <Route
+            path="/dm-workshop-admin"
+            element={
+              <DmWorkshopAdminPage
+                onBackToLanding={() => navigate('/dm-workshop')}
+              />
+            }
+          />
+
+          {/* 2c. PAYTECH BUILDER WORKSHOP (FREE - 19 DEC) */}
+          <Route
+            path="/paytech-workshop"
+            element={
+              <PaytechWorkshopLandingPage
+                onGoToAdmin={() => navigate('/paytech-workshop-admin')}
+              />
+            }
+          />
+          <Route
+            path="/paytech-workshop-admin"
+            element={
+              <PaytechWorkshopAdminPage
+                onBackToLanding={() => navigate('/paytech-workshop')}
               />
             }
           />
